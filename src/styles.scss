@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --primary-purple: #35273a;
+  --secondary-purple: #8e709929;
+  --primary-orange: #ffb770;
+  --secondary-orange: #ffcfa1;
+  --bg-card: #faf5fe;
+  --survey-card: #f3eff5;
+}
+
+@font-face {
+  font-family: 'Mulish';
+  src: url('/Mulish/Mulish-VariableFont_wght.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nerko One';
+  src: url('/fonts/Nerko_One/NerkoOne-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  background-color: var(--primary-purple);
+  color: #fff;
+}

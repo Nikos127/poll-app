@@ -52,6 +52,40 @@
         }
       </div>
     </div>
+    <div class="surveys__filters">
+      <button
+        type="button"
+        [attr.aria-pressed]="surveyStatus() === 'active'"
+        (click)="loadSurveys('active')"
+      >
+        Active survey
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="surveyStatus() === 'past'"
+        (click)="loadSurveys('past')"
+      >
+        Past survey
+      </button>
+    </div>
+    @if (surveyListState() === 'loading') {
+      <p>Loading surveys…</p>
+    } @else if (surveyListState() === 'error') {
+      <p>Surveys could not be loaded.</p>
+    } @else {
+      @for (survey of surveys(); track survey.id) {
+        <article class="surveys__card">
+          <p>{{ survey.category }}</p>
+          <h4>{{ survey.title }}</h4>
+        </article>
+      } @empty {
+        @if (surveyStatus() === 'active') {
+          <p>No active surveys yet.</p>
+        } @else {
+          <p>No past surveys yet.</p>
+        }
+      }
+    }
   </section>
 </main>
 <router-outlet />

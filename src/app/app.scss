@@ -193,6 +193,11 @@
   }
 }
 
+.surveys__filters button[aria-pressed='true'] {
+  background-color: var(--primary-orange);
+  color: var(--primary-purple);
+}
+
 @media (min-width: 1025px) {
   .hero {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

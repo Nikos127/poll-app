@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createClient } from '@supabase/supabase-js';
+import type { SurveyDraft } from './survey-create.interface';
 
 export interface SurveyPreview {
   id: string;
@@ -36,7 +37,7 @@ export class SurveyService {
     return data ?? [];
   }
 
-    async getSurveys(status: SurveyStatus): Promise<SurveyPreview[]> {
+  async getSurveys(status: SurveyStatus): Promise<SurveyPreview[]> {
     const now = new Date().toISOString();
 
     const query = this.supabase
@@ -44,16 +45,33 @@ export class SurveyService {
       .select('id, title, category, ends_at')
       .order('created_at', { ascending: false });
 
-    const { data, error } = await (
-      status === 'active'
-        ? query.or(`ends_at.is.null,ends_at.gt.${now}`)
-        : query.lte('ends_at', now)
-    );
+    const { data, error } = await (status === 'active'
+      ? query.or(`ends_at.is.null,ends_at.gt.${now}`)
+      : query.lte('ends_at', now));
 
     if (error) {
       throw error;
     }
 
     return data ?? [];
+  }
+  async publishSurvey(survey: SurveyDraft): Promise<string> {
+    const { data, error } = await this.supabase.rpc('publish_survey', {
+      p_title: survey.title,
+      p_description: survey.description,
+      p_category: survey.category,
+      p_ends_at: survey.ends_at,
+      p_questions: survey.questions,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    if (typeof data !== 'string') {
+      throw new Error('No survey ID returned.');
+    }
+
+    return data;
   }
 }

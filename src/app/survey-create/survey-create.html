@@ -1,0 +1,131 @@
+<section class="create-survey">
+  <header class="create-survey__header">
+    <div>
+      <span class="create-survey__draft">Draft</span>
+      <h1>Create new survey</h1>
+    </div>
+
+    <a class="create-survey__cancel" routerLink="/">Cancel ×</a>
+  </header>
+
+  <form id="survey-form" [formGroup]="form" (ngSubmit)="publish()" class="create-survey__form">
+    <fieldset class="create-survey__fields" [disabled]="isPublishing() || publishedId() !== null">
+      <div class="create-survey__details">
+        <div>
+          <label for="title">Survey name</label>
+          <input id="title" type="text" formControlName="title" />
+
+          <div class="create-survey__metadata">
+            <div>
+              <label for="ends-at">Set end date (optional)</label>
+              <input id="ends-at" type="date" formControlName="ends_at" />
+            </div>
+
+            <div class="create-survey__category">
+              <details #categoryMenu>
+                <summary #categoryToggle>Choose category</summary>
+
+                <div class="create-survey__category-menu">
+                  @for (category of categories; track category) {
+                    <button
+                      type="button"
+                      (click)="
+                        form.controls.category.setValue(category);
+                        categoryMenu.open = false;
+                        categoryToggle.focus()
+                      "
+                    >
+                      {{ category }}
+                    </button>
+                  }
+                </div>
+              </details>
+
+              @if (form.controls.category.value) {
+                <span>{{ form.controls.category.value }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="description">Describing text (optional)</label>
+          <textarea id="description" formControlName="description"></textarea>
+        </div>
+      </div>
+
+      <div class="create-survey__questions" formArrayName="questions">
+        @for (question of questions.controls; track question; let i = $index) {
+          <div class="create-survey__question" [formGroupName]="i">
+            <div class="create-survey__question-header">
+              <label [for]="'question-' + i">{{ i + 1 }}. Question</label>
+
+              <button type="button" (click)="removeQuestion(i)" aria-label="Remove question">
+                <img src="images/delete.svg" alt="" />
+              </button>
+            </div>
+
+            <input [id]="'question-' + i" type="text" formControlName="title" />
+
+            <div class="create-survey__answer-header">
+              <span>Answers</span>
+
+              <label>
+                <input type="checkbox" formControlName="allow_multiple" />
+                Allow multiple answers.
+              </label>
+            </div>
+
+            <div class="create-survey__answers" formArrayName="options">
+              @for (option of question.controls.options.controls; track option; let j = $index) {
+                <div class="create-survey__answer">
+                  <input
+                    type="text"
+                    [formControlName]="j"
+                    [attr.aria-label]="'Answer ' + (j + 1)"
+                  />
+
+                  <button type="button" (click)="removeOption(i, j)" aria-label="Remove answer">
+                    <img src="images/delete.svg" alt="" />
+                  </button>
+                </div>
+              }
+            </div>
+
+            <button type="button" (click)="addOption(i)">
+              <span class="create-survey__add-label">
+                Add answer
+                <img src="images/add_circle.svg" alt="" />
+              </span>
+            </button>
+          </div>
+        }
+
+        <button type="button" (click)="addQuestion()">
+          Add next question
+          <img src="images/add_circle.svg" alt="" />
+        </button>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="create-survey__footer">
+    @if (publishError()) {
+      <p role="alert">{{ publishError() }}</p>
+    }
+
+    @if (publishedId()) {
+      <p role="status">Your survey is now published.</p>
+    }
+
+    <button
+      class="create-survey__publish"
+      type="submit"
+      form="survey-form"
+      [disabled]="isPublishing() || publishedId() !== null"
+    >
+      {{ isPublishing() ? 'Publishing…' : 'Publish' }}
+      <img class="create-survey__publish-icon" src="images/check.svg" alt="" />
+    </button>
+  </div>
+</section>

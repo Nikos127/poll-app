@@ -1,0 +1,70 @@
+@mixin category-menu {
+  position: relative;
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      border-top: 0.5rem solid currentColor;
+      border-inline: 0.5rem solid transparent;
+      transition:
+        transform 200ms ease,
+        color 200ms ease;
+    }
+  }
+
+  details[open] summary {
+    background-color: var(--secondary-purple);
+
+    &::after {
+      color: var(--primary-orange);
+      transform: rotate(180deg);
+    }
+  }
+
+  span {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    color: var(--primary-orange);
+  }
+
+  &-menu {
+    position: absolute;
+    z-index: 3;
+    width: 100%;
+    padding-block: 0.5rem;
+    margin-top: 0.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--bg-card);
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0;
+      background-color: transparent;
+      color: var(--primary-purple);
+      text-align: left;
+      transition: background-color 200ms ease;
+    }
+  }
+}
+
+@mixin category-menu-hover {
+  &-menu button:not(:disabled):hover {
+    background-color: var(--light-orange);
+  }
+}

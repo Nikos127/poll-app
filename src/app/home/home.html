@@ -10,7 +10,7 @@
         Create and share surveys in minutes – from team events to workplace culture. Collect
         opinions, engage your audience, and turn feedback into action.
       </p>
-      <button class="hero__button" type="button" routerLink="/survey-create">
+      <button class="hero__button" type="button" (click)="surveyDialogService.open()">
         New survey
         <img class="hero__button-icon" src="images/add_circle.svg" alt="" />
       </button>
@@ -37,15 +37,16 @@
           <p>Surveys could not be loaded.</p>
         } @else {
           @for (survey of endingSoonSurveys(); track survey.id) {
-            <article class="surveys__card">
+            <a class="surveys__card" [routerLink]="['/survey', survey.id]">
               <p>{{ survey.category }}</p>
               <h4>{{ survey.title }}</h4>
+
               @if (survey.ends_at; as endsAt) {
                 <time class="surveys__deadline" [attr.datetime]="endsAt">
                   {{ endsAt | endsIn }}
                 </time>
               }
-            </article>
+            </a>
           } @empty {
             <p>No surveys are ending soon.</p>
           }
@@ -104,16 +105,18 @@
         <p>Surveys could not be loaded.</p>
       } @else {
         @for (survey of filteredSurveys(); track survey.id) {
-          <article class="surveys__card surveys__card--dark">
+          <a class="surveys__card surveys__card--dark" [routerLink]="['/survey', survey.id]">
             <p>{{ survey.category }}</p>
-            <h4>{{ survey.title }}</h4>
+            <h3>{{ survey.title }}</h3>
 
             @if (survey.ends_at; as endsAt) {
               <time class="surveys__deadline" [attr.datetime]="endsAt">
                 {{ endsAt | endsIn }}
               </time>
+            } @else {
+              <span class="surveys__deadline">No deadline</span>
             }
-          </article>
+          </a>
         } @empty {
           @if (selectedCategory()) {
             <p>No surveys in this category.</p>

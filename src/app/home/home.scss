@@ -174,14 +174,20 @@
     background-color: var(--bg-card);
     color: var(--primary-purple);
     overflow-wrap: anywhere;
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 200ms ease;
 
     p {
       margin: 0 0 0.75rem;
     }
 
+    h3,
     h4 {
       margin: 0;
       font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      font-weight: 700;
     }
 
     &--dark {
@@ -245,6 +251,9 @@
   }
 
   &__list {
+    align-content: start;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-orange) transparent;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
     gap: 1rem;
@@ -255,12 +264,20 @@
   }
 }
 @media (min-width: 1025px) {
+  .surveys__list {
+    max-height: 34rem;
+    overflow-y: auto;
+    padding-inline-end: 0.75rem;
+  }
   .hero {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .surveys__card:not(.surveys__card--dark):hover {
+    background-color: var(--highlight-card-hover);
+  }
   .surveys__category {
     @include menu.category-menu-hover;
   }
@@ -294,5 +311,28 @@
   .hero__button,
   .hero__button-icon {
     transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    &__art {
+      max-width: 280px;
+    }
+  }
+
+  .surveys {
+    &__filters {
+      gap: 0.75rem;
+    }
+
+    &__category {
+      width: 100%;
+      margin-inline-start: 0;
+    }
+
+    &__card {
+      border-start-end-radius: 2rem;
+    }
   }
 }

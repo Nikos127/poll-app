@@ -32,6 +32,9 @@
 
   &__cancel {
     padding: 0.6rem 1rem;
+    border: none;
+    font: inherit;
+    cursor: pointer;
     border-radius: 0.75rem;
     background-color: var(--button-secondary);
     color: #fff;
@@ -93,6 +96,35 @@
     border: none;
   }
 
+  &__confirmation {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+    border-radius: 0.25rem 3rem 0.25rem 0.25rem;
+    background-color: var(--light-orange);
+    color: var(--primary-purple);
+
+    p {
+      margin: 0;
+      font-family: 'Nerko One', sans-serif;
+      font-size: 1.25rem;
+    }
+
+    a {
+      color: inherit;
+      font-size: 1.5rem;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  }
+
   &__footer {
     display: flex;
     justify-content: flex-end;
@@ -127,6 +159,22 @@
     &:disabled {
       opacity: 0.6;
       cursor: default;
+    }
+  }
+
+  &__input-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+
+    input,
+    textarea {
+      flex: 1;
+      min-width: 0;
+    }
+
+    button {
+      flex-shrink: 0;
     }
   }
 
@@ -262,6 +310,32 @@
       img {
         filter: brightness(0);
       }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .create-survey {
+    &__header {
+      flex-wrap: wrap;
+    }
+
+    &__form {
+      border-start-end-radius: 2rem;
+    }
+
+    &__metadata {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__footer {
+      flex-wrap: wrap;
+    }
+
+    &__confirmation {
+      top: 1rem;
+      right: 1rem;
+      left: 1rem;
     }
   }
 }

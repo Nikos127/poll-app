@@ -1,1 +1,12 @@
 <router-outlet />
+
+<dialog
+  #surveyDialog
+  class="survey-dialog"
+  aria-label="Create new survey"
+  (close)="surveyDialogService.close()"
+>
+  @if (surveyDialogService.isOpen()) {
+    <app-survey-create />
+  }
+</dialog>

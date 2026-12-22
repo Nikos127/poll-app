@@ -5,25 +5,52 @@
       <h1>Create new survey</h1>
     </div>
 
-    <a class="create-survey__cancel" routerLink="/">Cancel ×</a>
+    <button
+      class="create-survey__cancel"
+      type="button"
+      [disabled]="isPublishing() || publishedId() !== null"
+      (click)="surveyDialogService.close()"
+    >
+      Cancel ×
+    </button>
   </header>
 
   <form id="survey-form" [formGroup]="form" (ngSubmit)="publish()" class="create-survey__form">
     <fieldset class="create-survey__fields" [disabled]="isPublishing() || publishedId() !== null">
       <div class="create-survey__details">
         <div>
-          <label for="title">Survey name</label>
-          <input id="title" type="text" formControlName="title" />
+          <label for="title">Survey name *</label>
+          <div class="create-survey__input-row">
+            <input id="title" type="text" formControlName="title" required />
+
+            <button
+              type="button"
+              (click)="form.controls.title.reset()"
+              aria-label="Clear survey name"
+            >
+              <img src="images/delete.svg" alt="" />
+            </button>
+          </div>
 
           <div class="create-survey__metadata">
             <div>
               <label for="ends-at">Set end date (optional)</label>
-              <input id="ends-at" type="date" formControlName="ends_at" />
+              <div class="create-survey__input-row">
+                <input id="ends-at" type="date" formControlName="ends_at" />
+
+                <button
+                  type="button"
+                  (click)="form.controls.ends_at.reset()"
+                  aria-label="Clear end date"
+                >
+                  <img src="images/delete.svg" alt="" />
+                </button>
+              </div>
             </div>
 
             <div class="create-survey__category">
               <details #categoryMenu>
-                <summary #categoryToggle>Choose category</summary>
+                <summary #categoryToggle>Choose category *</summary>
 
                 <div class="create-survey__category-menu">
                   @for (category of categories; track category) {
@@ -50,7 +77,17 @@
 
         <div>
           <label for="description">Describing text (optional)</label>
-          <textarea id="description" formControlName="description"></textarea>
+          <div class="create-survey__input-row">
+            <textarea id="description" formControlName="description"></textarea>
+
+            <button
+              type="button"
+              (click)="form.controls.description.reset()"
+              aria-label="Clear description"
+            >
+              <img src="images/delete.svg" alt="" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -58,17 +95,17 @@
         @for (question of questions.controls; track question; let i = $index) {
           <div class="create-survey__question" [formGroupName]="i">
             <div class="create-survey__question-header">
-              <label [for]="'question-' + i">{{ i + 1 }}. Question</label>
+              <label [for]="'question-' + i">{{ i + 1 }}. Question *</label>
 
               <button type="button" (click)="removeQuestion(i)" aria-label="Remove question">
                 <img src="images/delete.svg" alt="" />
               </button>
             </div>
 
-            <input [id]="'question-' + i" type="text" formControlName="title" />
+            <input [id]="'question-' + i" type="text" formControlName="title" required />
 
             <div class="create-survey__answer-header">
-              <span>Answers</span>
+              <span>Answers *</span>
 
               <label>
                 <input type="checkbox" formControlName="allow_multiple" />
@@ -83,6 +120,7 @@
                     type="text"
                     [formControlName]="j"
                     [attr.aria-label]="'Answer ' + (j + 1)"
+                    required
                   />
 
                   <button type="button" (click)="removeOption(i, j)" aria-label="Remove answer">
@@ -114,8 +152,18 @@
       <p role="alert">{{ publishError() }}</p>
     }
 
-    @if (publishedId()) {
-      <p role="status">Your survey is now published.</p>
+    @if (publishedId(); as id) {
+      <aside class="create-survey__confirmation">
+        <p role="status">Your survey is now<br />published</p>
+
+        <a
+          [routerLink]="['/survey', id]"
+          (click)="surveyDialogService.close()"
+          aria-label="Close and open survey"
+        >
+          ×
+        </a>
+      </aside>
     }
 
     <button

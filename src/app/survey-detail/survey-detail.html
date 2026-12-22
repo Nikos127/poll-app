@@ -1,0 +1,142 @@
+<div class="survey-detail">
+  <header class="survey-detail__header">
+    <a routerLink="/">
+      <img src="images/logo-dark.svg" alt="Poll App" />
+    </a>
+
+    <button class="survey-detail__create" type="button" (click)="surveyDialogService.open()">
+      Create survey
+    </button>
+  </header>
+
+  @if (isLoading()) {
+    <p>Loading survey…</p>
+  } @else if (loadError()) {
+    <p>Survey could not be loaded.</p>
+  } @else if (survey(); as currentSurvey) {
+    <main class="survey-detail__content">
+      <section class="survey-detail__survey">
+        <span class="survey-detail__status">
+          {{ isClosed() ? 'Closed' : 'Published' }}
+        </span>
+
+        <div class="survey-detail__metadata">
+          @if (currentSurvey.ends_at; as endsAt) {
+            <span>
+              {{ isClosed() ? 'Ended on' : 'Ends on' }}
+              {{ endsAt | date: 'dd.MM.yyyy' }}
+            </span>
+          } @else {
+            <span>No deadline</span>
+          }
+
+          <span>Category: {{ currentSurvey.category }}</span>
+        </div>
+
+        <h1>{{ currentSurvey.title }}</h1>
+
+        <p>{{ currentSurvey.description }}</p>
+
+        @if (isClosed()) {
+          <p>This survey has ended.</p>
+        }
+
+        <div class="survey-detail__questions">
+          @for (question of currentSurvey.questions; track question.id) {
+            <fieldset
+              class="survey-detail__question"
+              [disabled]="isSubmitting() || submitted() || isClosed()"
+            >
+              <legend>{{ question.position }}. {{ question.title }}</legend>
+
+              @if (question.allow_multiple) {
+                <p>More than one answer is possible.</p>
+              }
+
+              @for (option of question.question_options; track option.id) {
+                <label class="survey-detail__answer">
+                  <input
+                    #answerInput
+                    [type]="question.allow_multiple ? 'checkbox' : 'radio'"
+                    [name]="question.id"
+                    [value]="option.id"
+                    [checked]="selectedOptions()[question.id]?.includes(option.id) ?? false"
+                    (change)="selectAnswer(question, option.id, answerInput.checked)"
+                  />
+                  <span>{{ option.label }}</span>
+                </label>
+              }
+            </fieldset>
+          }
+        </div>
+
+        @if (submitted()) {
+          <p role="status">Thank you for participating!</p>
+        }
+
+        @if (submitError()) {
+          <p role="alert">Your answers could not be saved.</p>
+        }
+
+        <button
+          type="button"
+          [disabled]="!allAnswered() || isSubmitting() || submitted() || isClosed()"
+          (click)="completeSurvey()"
+        >
+          @if (isClosed()) {
+            Survey closed
+          } @else if (isSubmitting()) {
+            Submitting…
+          } @else {
+            Complete survey
+          }
+        </button>
+      </section>
+
+      <aside class="survey-detail__results">
+        <h2>Survey results <span>LIVE</span></h2>
+
+        @if (resultsState() === 'loading') {
+          <p>Loading results…</p>
+        } @else if (resultsState() === 'error') {
+          <p>Results could not be loaded.</p>
+        } @else if (hasResults()) {
+          @if (isPreviewing()) {
+            <p>Preview including your current selection.</p>
+          }
+          @for (question of currentSurvey.questions; track question.id) {
+            <div class="survey-detail__result-question">
+              <h3>{{ question.position }}. {{ question.title }}</h3>
+
+              @for (option of question.question_options; track option.id) {
+                <div
+                  class="survey-detail__result-row"
+                  role="group"
+                  [attr.aria-label]="option.label"
+                >
+                  <span class="survey-detail__result-letter"></span>
+
+                  <div class="survey-detail__result-track">
+                    <div
+                      class="survey-detail__result-bar"
+                      [style.width.%]="resultsByOption()[option.id]?.percentage ?? 0"
+                    ></div>
+                  </div>
+
+                  <span class="survey-detail__result-percentage">
+                    {{ resultsByOption()[option.id]?.percentage ?? 0 }}%
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        } @else {
+          <p>Results will be shown here after participants complete the survey.</p>
+          <p class="survey-detail__no-results">There are no answers yet.</p>
+        }
+      </aside>
+    </main>
+  } @else {
+    <p>Survey not found.</p>
+  }
+</div>

@@ -42,7 +42,3 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
-
-# Local school coding conventions
-/Coding Convention HTML.pdf
-/Coding Konvention TypeScript.pdf

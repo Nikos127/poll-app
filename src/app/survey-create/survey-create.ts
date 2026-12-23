@@ -16,6 +16,7 @@ import type { SurveyDraft } from '../survey-create.interface';
 
 const MIN_ANSWER_OPTIONS = 2;
 const END_OF_DAY = 'T23:59:59.999';
+const REQUIRED_TEXT_VALIDATORS = [Validators.required, Validators.pattern(/\S/)];
 
 type QuestionForm = FormGroup<{
   title: FormControl<string>;
@@ -40,7 +41,7 @@ export class SurveyCreate {
   protected readonly categories = SURVEY_CATEGORIES;
 
   protected readonly form = this.fb.group({
-    title: ['', Validators.required],
+    title: ['', REQUIRED_TEXT_VALIDATORS],
     description: [''],
     category: ['', Validators.required],
     ends_at: [''],
@@ -50,10 +51,12 @@ export class SurveyCreate {
   /** Creates an empty question with the required minimum of answer options. */
   private createQuestion(): QuestionForm {
     return this.fb.group({
-      title: ['', Validators.required],
+      title: ['', REQUIRED_TEXT_VALIDATORS],
       allow_multiple: [false],
       options: this.fb.array(
-        Array.from({ length: MIN_ANSWER_OPTIONS }, () => this.fb.control('', Validators.required)),
+        Array.from({ length: MIN_ANSWER_OPTIONS }, () =>
+          this.fb.control('', REQUIRED_TEXT_VALIDATORS),
+        ),
       ),
     });
   }
@@ -68,15 +71,15 @@ export class SurveyCreate {
     this.questions.push(this.createQuestion());
   }
 
-  /** Clears the first question or removes any subsequent question. */
+  /** Removes a question or clears the last remaining question. */
   protected removeQuestion(index: number): void {
-    if (index === 0) {
+    if (this.questions.length > 1) {
+      this.questions.removeAt(index);
+    } else {
       const question = this.questions.at(0);
 
       question.controls.title.reset();
       question.controls.options.controls.forEach((option) => option.reset());
-    } else {
-      this.questions.removeAt(index);
     }
   }
 
@@ -84,7 +87,7 @@ export class SurveyCreate {
   protected addOption(questionIndex: number): void {
     const options = this.questions.at(questionIndex).controls.options;
 
-    options.push(this.fb.control('', Validators.required));
+    options.push(this.fb.control('', REQUIRED_TEXT_VALIDATORS));
   }
 
   /** Removes or clears an option while retaining the minimum option count. */
@@ -108,14 +111,59 @@ export class SurveyCreate {
     }
   }
 
-  /** Marks invalid fields and explains why publishing cannot proceed. */
+  /** Validates the draft and displays the first invalid field. */
   private validateDraft(): boolean {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.publishError.set('Please complete all required fields.');
+      this.publishError.set(this.getFirstInvalidFieldMessage());
       return false;
     }
+
+    return this.validateEndDate();
+  }
+
+  /** Checks whether the selected end date has already passed. */
+  private validateEndDate(): boolean {
+    const endDate = this.form.controls.ends_at.value;
+
+    if (endDate && new Date(`${endDate}${END_OF_DAY}`).getTime() <= Date.now()) {
+      this.publishError.set('The end date must not be in the past.');
+      return false;
+    }
+
     return true;
+  }
+
+  /** Returns the error message for the first invalid field. */
+  private getFirstInvalidFieldMessage(): string {
+    const { title, category } = this.form.controls;
+
+    if (title.invalid) {
+      return 'Please complete the survey name.';
+    }
+
+    if (category.invalid) {
+      return 'Please choose a category.';
+    }
+
+    const index = this.questions.controls.findIndex((question) => question.invalid);
+    return this.getQuestionError(index);
+  }
+
+  /** Returns a specific error for a question or answer. */
+  private getQuestionError(index: number): string {
+    if (index < 0) {
+      return 'Please complete all required fields.';
+    }
+
+    const question = this.questions.at(index).controls;
+
+    if (question.title.invalid) {
+      return `Please complete question ${index + 1}.`;
+    }
+
+    const answer = question.options.controls.findIndex((option) => option.invalid);
+    return `Please complete answer ${answer + 1} of question ${index + 1}.`;
   }
 
   /** Converts the selected end date to the final moment of that day. */

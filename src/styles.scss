@@ -9,6 +9,8 @@
   --highlight-card-hover: #f3e8fa;
   --bg-card: #faf5fe;
   --survey-card: #f3eff5;
+  --font-size-title: 62px;
+  --font-size-body: 16px;
 }
 
 @font-face {
@@ -31,4 +33,32 @@ body {
   margin: 0;
   background-color: var(--primary-purple);
   color: #fff;
+  font-size: var(--font-size-body);
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: var(--primary-purple);
+  text-decoration: none;
+  font-family: 'Nerko One', sans-serif;
+  font-size: 1.5rem;
+  line-height: 0.8;
+
+  img {
+    width: 64px;
+    height: auto;
+  }
+
+  &--bright {
+    color: var(--primary-orange);
+  }
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --font-size-title: 100px;
+    --font-size-body: 24px;
+  }
 }

@@ -1,7 +1,8 @@
 <div class="survey-detail">
   <header class="survey-detail__header">
-    <a routerLink="/">
-      <img src="images/logo-dark.svg" alt="Poll App" />
+    <a class="brand-logo" routerLink="/">
+      <img src="images/logo-dark.svg" alt="" />
+      <span>Poll<br />App</span>
     </a>
 
     <button class="survey-detail__create" type="button" (click)="surveyDialogService.open()">
@@ -19,6 +20,7 @@
         <span class="survey-detail__status">
           {{ isClosed() ? 'Closed' : 'Published' }}
         </span>
+        <a class="survey-detail__close" routerLink="/" aria-label="Close survey"> × </a>
 
         <div class="survey-detail__metadata">
           @if (currentSurvey.ends_at; as endsAt) {
@@ -90,50 +92,63 @@
           } @else {
             Complete survey
           }
+          <img class="survey-detail__complete-icon" src="images/check.svg" alt="" />
         </button>
       </section>
 
       <aside class="survey-detail__results">
-        <h2>Survey results <span>LIVE</span></h2>
+        <button
+          class="survey-detail__results-toggle"
+          type="button"
+          [attr.aria-expanded]="showMobileResults()"
+          aria-controls="survey-results"
+          (click)="showMobileResults.set(!showMobileResults())"
+        >
+          {{ showMobileResults() ? 'Close results' : 'See results' }}
+        </button>
 
-        @if (resultsState() === 'loading') {
-          <p>Loading results…</p>
-        } @else if (resultsState() === 'error') {
-          <p>Results could not be loaded.</p>
-        } @else if (hasResults()) {
-          @if (isPreviewing()) {
-            <p>Preview including your current selection.</p>
-          }
-          @for (question of currentSurvey.questions; track question.id) {
-            <div class="survey-detail__result-question">
-              <h3>{{ question.position }}. {{ question.title }}</h3>
+        <div
+          id="survey-results"
+          class="survey-detail__results-panel"
+          [class.survey-detail__results-panel--expanded]="showMobileResults()"
+        >
+          <h2>Survey results <span>LIVE</span></h2>
+          @if (resultsState() === 'loading') {
+            <p>Loading results…</p>
+          } @else if (resultsState() === 'error') {
+            <p>Results could not be loaded.</p>
+          } @else if (hasResults()) {
+            @for (question of currentSurvey.questions; track question.id) {
+              <div class="survey-detail__result-question">
+                <h3>{{ question.position }}. {{ question.title }}</h3>
 
-              @for (option of question.question_options; track option.id) {
-                <div
-                  class="survey-detail__result-row"
-                  role="group"
-                  [attr.aria-label]="option.label"
-                >
-                  <span class="survey-detail__result-letter"></span>
+                @for (option of question.question_options; track option.id) {
+                  <div
+                    class="survey-detail__result-row"
+                    role="group"
+                    [attr.aria-label]="option.label"
+                  >
+                    <span class="survey-detail__result-letter"></span>
 
-                  <div class="survey-detail__result-track">
-                    <div
-                      class="survey-detail__result-bar"
-                      [style.width.%]="resultsByOption()[option.id]?.percentage ?? 0"
-                    ></div>
+                    <div class="survey-detail__result-track">
+                      <div
+                        class="survey-detail__result-bar"
+                        [style.width.%]="resultsByOption()[option.id]?.percentage ?? 0"
+                      ></div>
+                    </div>
+
+                    <span class="survey-detail__result-percentage">
+                      {{ resultsByOption()[option.id]?.percentage ?? 0 }}%
+                    </span>
                   </div>
-
-                  <span class="survey-detail__result-percentage">
-                    {{ resultsByOption()[option.id]?.percentage ?? 0 }}%
-                  </span>
-                </div>
-              }
-            </div>
+                }
+              </div>
+            }
+          } @else {
+            <p>Results will be shown here after participants complete the survey.</p>
+            <p class="survey-detail__no-results">There are no answers yet.</p>
           }
-        } @else {
-          <p>Results will be shown here after participants complete the survey.</p>
-          <p class="survey-detail__no-results">There are no answers yet.</p>
-        }
+        </div>
       </aside>
     </main>
   } @else {

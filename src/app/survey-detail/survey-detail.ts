@@ -28,11 +28,12 @@ export class SurveyDetail implements OnInit, OnDestroy {
   protected readonly loadError = signal(false);
   protected readonly results = signal<SurveyResult[]>([]);
   protected readonly resultsState = signal<'loading' | 'ready' | 'error'>('loading');
+  protected readonly showMobileResults = signal(false);
   protected readonly selectedOptions = signal<Record<string, string[]>>({});
   protected readonly isSubmitting = signal(false);
   protected readonly submitted = signal(false);
   protected readonly submitError = signal(false);
-
+  private readonly pendingResults = signal<SurveyResult[] | null>(null);
   protected readonly isPreviewing = computed(() => {
     return (
       !this.submitted() &&
@@ -43,6 +44,11 @@ export class SurveyDetail implements OnInit, OnDestroy {
   });
 
   private readonly displayedResults = computed(() => {
+    const pending = this.pendingResults();
+
+    if (pending) {
+      return pending;
+    }
     const survey = this.survey();
     const results = this.results();
     return survey && this.isPreviewing()
@@ -102,6 +108,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     if (!this.canSubmit(survey)) {
       return;
     }
+    this.pendingResults.set(this.displayedResults());
     this.isSubmitting.set(true);
     this.submitError.set(false);
     await this.submitAnswers(survey.id, this.surveyRequest);
@@ -134,6 +141,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     this.isSubmitting.set(false);
     this.submitError.set(false);
     this.results.set([]);
+    this.pendingResults.set(null);
     this.resultsState.set('loading');
   }
 
@@ -217,6 +225,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     if (request === this.surveyRequest) {
       console.error(error);
       this.submitError.set(true);
+      this.pendingResults.set(null);
     }
   }
 
@@ -246,6 +255,9 @@ export class SurveyDetail implements OnInit, OnDestroy {
   private showResults(request: number, results: SurveyResult[]): void {
     if (request === this.resultsRequest) {
       this.results.set(results);
+      if (this.submitted()) {
+        this.pendingResults.set(null);
+      }
       this.resultsState.set('ready');
     }
   }

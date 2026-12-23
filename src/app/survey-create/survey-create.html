@@ -1,3 +1,9 @@
+<header class="create-survey-mobile-header">
+  <div class="brand-logo">
+    <img src="images/logo-dark.svg" alt="" />
+    <span>Poll<br />App</span>
+  </div>
+</header>
 <section class="create-survey">
   <header class="create-survey__header">
     <div>
@@ -11,7 +17,7 @@
       [disabled]="isPublishing() || publishedId() !== null"
       (click)="surveyDialogService.close()"
     >
-      Cancel ×
+      <span class="create-survey__cancel-text">Cancel</span> ×
     </button>
   </header>
 
@@ -19,8 +25,8 @@
     <fieldset class="create-survey__fields" [disabled]="isPublishing() || publishedId() !== null">
       <div class="create-survey__details">
         <div>
-          <label for="title">Survey name *</label>
           <div class="create-survey__input-row">
+            <label for="title">Survey name *</label>
             <input id="title" type="text" formControlName="title" required />
 
             <button
@@ -34,8 +40,8 @@
 
           <div class="create-survey__metadata">
             <div>
-              <label for="ends-at">Set end date (optional)</label>
               <div class="create-survey__input-row">
+                <label for="ends-at">Set end date (optional)</label>
                 <input id="ends-at" type="date" formControlName="ends_at" />
 
                 <button
@@ -76,8 +82,8 @@
         </div>
 
         <div>
-          <label for="description">Describing text (optional)</label>
           <div class="create-survey__input-row">
+            <label for="description">Describing text (optional)</label>
             <textarea id="description" formControlName="description"></textarea>
 
             <button

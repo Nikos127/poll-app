@@ -1,5 +1,9 @@
 @use '../category-menu' as menu;
 
+.create-survey-mobile-header {
+  display: none;
+}
+
 .create-survey {
   box-sizing: border-box;
   width: min(100%, 1166px);
@@ -81,6 +85,25 @@
       color: #fff;
       font: inherit;
       cursor: pointer;
+      &[aria-label] {
+        position: relative;
+        isolation: isolate;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 24px;
+          height: 24px;
+          transform: translate(-50%, -50%);
+          border-radius: 3px;
+          background-color: var(--secondary-orange);
+          opacity: 0;
+          z-index: -1;
+          transition: opacity 200ms ease;
+        }
+      }
 
       img {
         width: 1.25rem;
@@ -163,18 +186,26 @@
   }
 
   &__input-row {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label label'
+      'field trash';
+    align-items: start;
     gap: 0.25rem;
+
+    label {
+      grid-area: label;
+    }
 
     input,
     textarea {
-      flex: 1;
+      grid-area: field;
       min-width: 0;
     }
 
     button {
-      flex-shrink: 0;
+      grid-area: trash;
     }
   }
 
@@ -269,6 +300,18 @@
   }
 }
 
+@keyframes confirmation-slide-in {
+  from {
+    transform: translateX(4rem);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 @media (min-width: 900px) {
   .create-survey {
     &__details,
@@ -305,7 +348,9 @@
     }
 
     button[aria-label]:hover {
-      background-color: var(--secondary-orange);
+      &::before {
+        opacity: 1;
+      }
 
       img {
         filter: brightness(0);
@@ -315,9 +360,30 @@
 }
 
 @media (max-width: 600px) {
+  .create-survey-mobile-header {
+    display: block;
+    padding: 1.25rem;
+  }
+
   .create-survey {
+    background-color: var(--primary-purple);
+    border-start-end-radius: 3rem;
+
     &__header {
-      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.5rem;
+
+      h1 {
+        font-size: var(--font-size-title);
+      }
+    }
+
+    &__cancel {
+      padding: 0.4rem 0.6rem;
+
+      &-text {
+        font-size: 0;
+      }
     }
 
     &__form {
@@ -328,8 +394,49 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    &__category {
+      order: -1;
+    }
+
+    &__questions > button {
+      justify-self: center;
+    }
+
+    &__input-row {
+      grid-template-areas:
+        'label trash'
+        'field field';
+    }
+
+    &__answer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'label trash'
+        'field field';
+
+      &::before {
+        grid-area: label;
+      }
+
+      input {
+        grid-area: field;
+      }
+
+      button {
+        grid-area: trash;
+      }
+    }
+
     &__footer {
       flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    &__publish-icon {
+      width: 1.125rem;
+      margin-left: 0.5rem;
+      opacity: 1;
     }
 
     &__confirmation {
@@ -337,5 +444,24 @@
       right: 1rem;
       left: 1rem;
     }
+  }
+}
+
+@media (min-width: 601px) {
+  .create-survey {
+    position: relative;
+
+    &__confirmation {
+      position: absolute;
+      top: auto;
+      bottom: 2.5rem;
+      right: 4.5rem;
+    }
+  }
+}
+
+@media (min-width: 601px) and (prefers-reduced-motion: no-preference) {
+  .create-survey__confirmation {
+    animation: confirmation-slide-in 350ms ease-out;
   }
 }

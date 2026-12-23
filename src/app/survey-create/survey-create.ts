@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-
+import { formatDate } from '@angular/common';
 import { SURVEY_CATEGORIES } from '../survey-categories';
 import { SurveyService } from '../survey.service';
 import { SurveyDialogService } from '../survey-dialog.service';
@@ -39,6 +39,11 @@ export class SurveyCreate {
   protected readonly publishError = signal('');
 
   protected readonly categories = SURVEY_CATEGORIES;
+
+  /** Returns today's date as the earliest allowed end date. */
+  protected get minEndDate(): string {
+    return formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
+  }
 
   protected readonly form = this.fb.group({
     title: ['', REQUIRED_TEXT_VALIDATORS],

@@ -42,7 +42,7 @@
             <div>
               <div class="create-survey__input-row">
                 <label for="ends-at">Set end date (optional)</label>
-                <input id="ends-at" type="date" formControlName="ends_at" />
+                <input id="ends-at" type="date" formControlName="ends_at" [min]="minEndDate" />
 
                 <button
                   type="button"

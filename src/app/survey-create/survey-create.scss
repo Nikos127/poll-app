@@ -52,8 +52,7 @@
     background-color: var(--secondary-purple);
 
     input:not([type='checkbox']),
-    textarea,
-    select {
+    textarea {
       box-sizing: border-box;
       width: 100%;
       padding: 0.65rem 0.75rem;
@@ -230,8 +229,7 @@
       font-weight: 600;
     }
 
-    input,
-    select {
+    input {
       margin-bottom: 0.75rem;
     }
   }

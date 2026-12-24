@@ -13,11 +13,11 @@
   box-sizing: border-box;
   width: min(100%, 1440px);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 6vw, 6rem);
+  padding-inline: var(--page-gutter);
 }
 
 .site-header {
-  padding-block: 1.5rem;
+  padding-block: var(--header-top-space);
 }
 
 .hero {

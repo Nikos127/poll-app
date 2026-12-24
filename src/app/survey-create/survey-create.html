@@ -27,7 +27,16 @@
         <div>
           <div class="create-survey__input-row">
             <label for="title">Survey name *</label>
-            <input id="title" type="text" formControlName="title" required />
+            <input
+              id="title"
+              type="text"
+              formControlName="title"
+              [maxlength]="textLimits.title"
+              [attr.aria-describedby]="
+                firstInvalidField === form.controls.title ? 'survey-field-error' : null
+              "
+              required
+            />
 
             <button
               type="button"
@@ -36,13 +45,27 @@
             >
               <img src="images/delete.svg" alt="" />
             </button>
+
+            @if (firstInvalidField === form.controls.title) {
+              <p id="survey-field-error" class="create-survey__field-error" role="alert">
+                Enter a survey name.
+              </p>
+            }
           </div>
 
           <div class="create-survey__metadata">
             <div>
               <div class="create-survey__input-row">
                 <label for="ends-at">Set end date (optional)</label>
-                <input id="ends-at" type="date" formControlName="ends_at" [min]="minEndDate" />
+                <input
+                  id="ends-at"
+                  type="date"
+                  formControlName="ends_at"
+                  [min]="minEndDate"
+                  [attr.aria-describedby]="
+                    firstInvalidField === form.controls.ends_at ? 'survey-field-error' : null
+                  "
+                />
 
                 <button
                   type="button"
@@ -51,12 +74,25 @@
                 >
                   <img src="images/delete.svg" alt="" />
                 </button>
+
+                @if (firstInvalidField === form.controls.ends_at) {
+                  <p id="survey-field-error" class="create-survey__field-error" role="alert">
+                    Choose today or a later date.
+                  </p>
+                }
               </div>
             </div>
 
             <div class="create-survey__category">
               <details #categoryMenu>
-                <summary #categoryToggle>Choose category *</summary>
+                <summary
+                  #categoryToggle
+                  [attr.aria-describedby]="
+                    firstInvalidField === form.controls.category ? 'survey-field-error' : null
+                  "
+                >
+                  Choose category *
+                </summary>
 
                 <div class="create-survey__category-menu">
                   @for (category of categories; track category) {
@@ -74,6 +110,12 @@
                 </div>
               </details>
 
+              @if (firstInvalidField === form.controls.category) {
+                <p id="survey-field-error" class="create-survey__field-error" role="alert">
+                  Choose a category.
+                </p>
+              }
+
               @if (form.controls.category.value) {
                 <span>{{ form.controls.category.value }}</span>
               }
@@ -84,7 +126,11 @@
         <div>
           <div class="create-survey__input-row">
             <label for="description">Describing text (optional)</label>
-            <textarea id="description" formControlName="description"></textarea>
+            <textarea
+              id="description"
+              formControlName="description"
+              [maxlength]="textLimits.description"
+            ></textarea>
 
             <button
               type="button"
@@ -108,7 +154,24 @@
               </button>
             </div>
 
-            <input [id]="'question-' + i" type="text" formControlName="title" required />
+            <div class="create-survey__field-anchor">
+              <input
+                [id]="'question-' + i"
+                type="text"
+                formControlName="title"
+                [maxlength]="textLimits.question"
+                [attr.aria-describedby]="
+                  firstInvalidField === question.controls.title ? 'survey-field-error' : null
+                "
+                required
+              />
+
+              @if (firstInvalidField === question.controls.title) {
+                <p id="survey-field-error" class="create-survey__field-error" role="alert">
+                  Enter a question.
+                </p>
+              }
+            </div>
 
             <div class="create-survey__answer-header">
               <span>Answers *</span>
@@ -124,14 +187,23 @@
                 <div class="create-survey__answer">
                   <input
                     type="text"
+                    [maxlength]="textLimits.answer"
                     [formControlName]="j"
                     [attr.aria-label]="'Answer ' + (j + 1)"
+                    [attr.aria-describedby]="
+                      firstInvalidField === option ? 'survey-field-error' : null
+                    "
                     required
                   />
 
                   <button type="button" (click)="removeOption(i, j)" aria-label="Remove answer">
                     <img src="images/delete.svg" alt="" />
                   </button>
+                  @if (firstInvalidField === option) {
+                    <p id="survey-field-error" class="create-survey__field-error" role="alert">
+                      Enter an answer.
+                    </p>
+                  }
                 </div>
               }
             </div>

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, afterNextRender, ElementRef, Injector } from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -6,6 +6,8 @@ import {
   FormGroup,
   ReactiveFormsModule,
   Validators,
+  type AbstractControl,
+  type ValidationErrors,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { formatDate } from '@angular/common';
@@ -17,6 +19,17 @@ import type { SurveyDraft } from '../survey-create.interface';
 const MIN_ANSWER_OPTIONS = 2;
 const END_OF_DAY = 'T23:59:59.999';
 const REQUIRED_TEXT_VALIDATORS = [Validators.required, Validators.pattern(/\S/)];
+
+/** Rejects an end date that has already passed. */
+function validateSurveyEndDate(control: AbstractControl): ValidationErrors | null {
+  const endDate: unknown = control.value;
+
+  if (typeof endDate !== 'string' || endDate === '') {
+    return null;
+  }
+
+  return new Date(`${endDate}${END_OF_DAY}`).getTime() <= Date.now() ? { pastDate: true } : null;
+}
 
 type QuestionForm = FormGroup<{
   title: FormControl<string>;
@@ -37,8 +50,16 @@ export class SurveyCreate {
   protected readonly isPublishing = signal(false);
   protected readonly publishedId = signal<string | null>(null);
   protected readonly publishError = signal('');
-
+  private readonly showFieldErrors = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   protected readonly categories = SURVEY_CATEGORIES;
+  protected readonly textLimits = {
+    title: 80,
+    description: 400,
+    question: 140,
+    answer: 80,
+  } as const;
 
   /** Returns today's date as the earliest allowed end date. */
   protected get minEndDate(): string {
@@ -49,7 +70,7 @@ export class SurveyCreate {
     title: ['', REQUIRED_TEXT_VALIDATORS],
     description: [''],
     category: ['', Validators.required],
-    ends_at: [''],
+    ends_at: ['', validateSurveyEndDate],
     questions: this.fb.array([this.createQuestion()]),
   });
 
@@ -116,59 +137,42 @@ export class SurveyCreate {
     }
   }
 
-  /** Validates the draft and displays the first invalid field. */
+  /** Shows the first invalid field when publishing is blocked. */
   private validateDraft(): boolean {
+    this.form.controls.ends_at.updateValueAndValidity();
+
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      this.publishError.set(this.getFirstInvalidFieldMessage());
-      return false;
-    }
-
-    return this.validateEndDate();
-  }
-
-  /** Checks whether the selected end date has already passed. */
-  private validateEndDate(): boolean {
-    const endDate = this.form.controls.ends_at.value;
-
-    if (endDate && new Date(`${endDate}${END_OF_DAY}`).getTime() <= Date.now()) {
-      this.publishError.set('The end date must not be in the past.');
+      this.showFieldErrors.set(true);
+      this.focusInvalidField();
       return false;
     }
 
     return true;
   }
 
-  /** Returns the error message for the first invalid field. */
-  private getFirstInvalidFieldMessage(): string {
-    const { title, category } = this.form.controls;
-
-    if (title.invalid) {
-      return 'Please complete the survey name.';
+  /** Returns the first invalid control in form order. */
+  protected get firstInvalidField(): FormControl<string> | undefined {
+    if (!this.showFieldErrors()) {
+      return undefined;
     }
-
-    if (category.invalid) {
-      return 'Please choose a category.';
-    }
-
-    const index = this.questions.controls.findIndex((question) => question.invalid);
-    return this.getQuestionError(index);
+    const { title, category, ends_at } = this.form.controls;
+    const questionFields = this.questions.controls.flatMap(({ controls }) => [
+      controls.title,
+      ...controls.options.controls,
+    ]);
+    return [title, category, ends_at, ...questionFields].find((field) => field.invalid);
   }
 
-  /** Returns a specific error for a question or answer. */
-  private getQuestionError(index: number): string {
-    if (index < 0) {
-      return 'Please complete all required fields.';
-    }
-
-    const question = this.questions.at(index).controls;
-
-    if (question.title.invalid) {
-      return `Please complete question ${index + 1}.`;
-    }
-
-    const answer = question.options.controls.findIndex((option) => option.invalid);
-    return `Please complete answer ${answer + 1} of question ${index + 1}.`;
+  /** Moves focus to the field after Angular displays its error. */
+  private focusInvalidField(): void {
+    afterNextRender(
+      () => {
+        this.host.nativeElement
+          .querySelector<HTMLElement>('[aria-describedby="survey-field-error"]')
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Converts the selected end date to the final moment of that day. */

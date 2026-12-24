@@ -6,14 +6,16 @@
 }
 
 .survey-detail {
+  overflow-wrap: anywhere;
   box-sizing: border-box;
   width: min(100%, 1440px);
   margin-inline: auto;
-  padding: clamp(1.25rem, 5vw, 4rem);
+  padding-inline: var(--page-gutter);
+  padding-block: var(--header-top-space) clamp(1.25rem, 5vw, 4rem);
 
   &__header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: 2rem;

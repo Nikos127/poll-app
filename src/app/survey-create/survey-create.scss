@@ -184,6 +184,31 @@
     }
   }
 
+  &__field-anchor,
+  &__input-row,
+  &__answer {
+    position: relative;
+  }
+
+  &__field-error {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: 4;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.35rem;
+    background-color: var(--light-orange);
+    color: var(--primary-purple);
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+
+  &__category details[open] ~ .create-survey__field-error {
+    display: none;
+  }
+
   &__input-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

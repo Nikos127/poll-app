@@ -158,6 +158,9 @@ export class SurveyDetail implements OnInit, OnDestroy {
     if (!survey) {
       return;
     }
+
+    this.submitted.set(this.hasStoredVote(survey.id));
+
     this.stopWatchingResults = this.surveyService.watchSurveyResults(survey.id, () => {
       if (this.survey()?.id === survey.id) {
         void this.loadResults();
@@ -204,6 +207,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     try {
       const optionIds = Object.values(this.selectedOptions()).flat();
       await this.surveyService.submitSurvey(surveyId, optionIds);
+      this.rememberVote(surveyId);
       this.showSubmissionSuccess(request);
     } catch (error) {
       this.showSubmissionError(request, error);
@@ -267,6 +271,29 @@ export class SurveyDetail implements OnInit, OnDestroy {
     if (request === this.resultsRequest) {
       console.error(error);
       this.resultsState.set('error');
+    }
+  }
+
+  /** Returns the storage key for one survey. */
+  private voteStorageKey(surveyId: string): string {
+    return `poll-app:voted:${surveyId}`;
+  }
+
+  /** Checks whether this browser has voted in the survey. */
+  private hasStoredVote(surveyId: string): boolean {
+    try {
+      return localStorage.getItem(this.voteStorageKey(surveyId)) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Remembers a confirmed vote in this browser. */
+  private rememberVote(surveyId: string): void {
+    try {
+      localStorage.setItem(this.voteStorageKey(surveyId), 'true');
+    } catch {
+      // The vote is already saved in Supabase if browser storage is blocked.
     }
   }
 }

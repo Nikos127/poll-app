@@ -448,6 +448,24 @@
 @media (min-width: 601px) {
   .create-survey {
     position: relative;
+    padding-block: 2rem;
+
+    &__header,
+    &__footer {
+      margin-block: 1.25rem;
+    }
+
+    &__header {
+      margin-top: 0;
+    }
+
+    &__footer {
+      margin-bottom: 0;
+    }
+
+    &__questions {
+      margin-top: 1.5rem;
+    }
 
     &__confirmation {
       position: absolute;

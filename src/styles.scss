@@ -56,6 +56,10 @@ body {
   }
 }
 
+html:has(.survey-dialog[open]) {
+  overflow: hidden;
+}
+
 @media (min-width: 1025px) {
   :root {
     --font-size-title: 100px;
